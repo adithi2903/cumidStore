@@ -1,6 +1,8 @@
 import { useId, useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react'
 import type { Cover } from '../data/covers'
+import type { Stroke } from '../lib/doodle'
 import { CoverArt } from './CoverArt'
+import { DiaryPage } from './DiaryPage'
 
 const INITIAL = { rx: 14, ry: -24 }
 const RINGS = 14
@@ -10,21 +12,26 @@ const clamp = (n: number, min: number, max: number) => Math.min(max, Math.max(mi
 
 interface Diary3DProps {
   cover: Cover
+  ownerName: string
+  strokes: readonly Stroke[]
+  /** Change this number to open the cover and turn the diary to face the viewer. */
+  peekKey: number
 }
 
-export function Diary3D({ cover }: Diary3DProps) {
+export function Diary3D({ cover, ownerName, strokes, peekKey }: Diary3DProps) {
   const [rotation, setRotation] = useState(INITIAL)
   const [open, setOpen] = useState(false)
   const [dragging, setDragging] = useState(false)
   const drag = useRef<{ x: number; y: number; rx: number; ry: number; moved: boolean } | null>(null)
   const hintId = useId()
 
-  // A new cover starts closed and facing front (adjusting state during render, per the React docs).
-  const [shownCoverId, setShownCoverId] = useState(cover.id)
-  if (shownCoverId !== cover.id) {
-    setShownCoverId(cover.id)
-    setOpen(false)
+  // A new cover starts closed and facing front; a new peek opens it facing front.
+  // (Adjusting state during render, as the React docs recommend, instead of an effect.)
+  const [shown, setShown] = useState({ coverId: cover.id, peekKey })
+  if (shown.coverId !== cover.id || shown.peekKey !== peekKey) {
+    setOpen(shown.peekKey !== peekKey)
     setRotation(INITIAL)
+    setShown({ coverId: cover.id, peekKey })
   }
 
   const facing = Math.cos((rotation.ry * Math.PI) / 180) >= 0 ? 'front' : 'back'
@@ -80,6 +87,7 @@ export function Diary3D({ cover }: Diary3DProps) {
   }
 
   const style = { '--open': open ? '172deg' : '0deg' } as CSSProperties
+  const name = ownerName.trim()
 
   return (
     <div className="flex flex-col items-center">
@@ -87,7 +95,7 @@ export function Diary3D({ cover }: Diary3DProps) {
         tabIndex={0}
         role="group"
         aria-roledescription="3D diary preview"
-        aria-label={`${cover.name} diary, ${open ? 'cover open' : 'cover closed'}, showing the ${facing}`}
+        aria-label={`${cover.name} diary${name ? ` for ${name}` : ''}, ${open ? 'cover open' : 'cover closed'}, showing the ${facing}`}
         aria-describedby={hintId}
         className="diary-scene"
         onPointerDown={handlePointerDown}
@@ -113,22 +121,20 @@ export function Diary3D({ cover }: Diary3DProps) {
           <span className="diary-edge diary-edge--h diary-edge--top" />
 
           <div className="diary-face diary-page">
-            <div className="px-[9%] pt-[16%] font-hand text-[clamp(1.1rem,5vw,1.55rem)] leading-[28px] text-ink/80">
-              <p>kal se pakka:</p>
-              <p>1. drink water</p>
-              <p>2. finish that thing</p>
-              <p>3. buy another diary ✿</p>
-            </div>
+            <DiaryPage ownerName={ownerName} strokes={strokes} />
           </div>
 
           <div className="diary-cover" style={style}>
             <div key={cover.id} className="diary-face cover-swap shadow-[inset_0_0_0_1px_rgb(0_0_0/0.06)]">
               <CoverArt cover={cover} />
             </div>
-            <div className="diary-face diary-cover-inside grid place-items-center bg-paper">
-              <p className="font-hand text-2xl text-ink/70">
-                this diary belongs to
-                <span className="mt-1 block border-b-2 border-dashed border-ink/25">&nbsp;</span>
+            <div
+              className="diary-face diary-cover-inside flex flex-col items-center justify-center gap-3 bg-paper px-[10%] text-center text-ink"
+              style={{ boxShadow: `inset 0 0 0 10px ${cover.palette.bg}` }}
+            >
+              <p className="font-hand text-[clamp(1.6rem,8vw,2.4rem)] leading-tight">{cover.tagline}</p>
+              <p className="font-display text-sm font-bold tracking-wide opacity-70">
+                cumid<span className="text-lavender-deep">.</span>
               </p>
             </div>
           </div>

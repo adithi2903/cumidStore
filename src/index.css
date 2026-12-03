@@ -103,9 +103,33 @@
 
 .diary-page {
   transform: translateZ(calc(var(--d) / 2 - 2px));
-  background:
-    repeating-linear-gradient(to bottom, transparent 0 27px, #d9d2e8 27px 28px) 0 44px / 100% calc(100% - 52px) no-repeat,
-    var(--color-paper);
+}
+
+/* ---------- first page (shared by the 3D diary, doodle pad) ---------- */
+/* Container units keep text, lines and doodles in proportion at any size. */
+.paper {
+  position: absolute;
+  inset: 0;
+  container-type: inline-size;
+  background: var(--color-paper);
+}
+.paper-inner {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(to bottom, transparent 0 9cqw, #d9d2e8 9cqw 9.35cqw) 0 14.4cqw / 100%
+    calc(100% - 17cqw) no-repeat;
+}
+.paper-text {
+  padding: 15cqw 9cqw 0;
+  font-family: var(--font-hand);
+  font-size: 7.4cqw;
+  line-height: 9.35cqw;
+  color: rgb(42 34 56 / 0.82);
+  overflow-wrap: anywhere;
+}
+.paper-name {
+  color: var(--color-ink);
+  font-size: 9cqw;
 }
 
 .diary-edge {
@@ -237,6 +261,63 @@
 }
 .fan:hover > :nth-child(3) {
   transform: rotate(18deg) translateX(22px);
+}
+
+/* ---------- cover worlds ---------- */
+.world-particles {
+  animation: world-in 1.2s ease both;
+}
+@keyframes world-in {
+  from {
+    opacity: 0;
+  }
+}
+.world-p {
+  position: absolute;
+  opacity: var(--o);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  will-change: transform;
+}
+@keyframes world-fall {
+  from {
+    transform: translate3d(0, -12vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift), 112vh, 0) rotate(var(--spin));
+  }
+}
+@keyframes world-rise {
+  from {
+    transform: translate3d(0, 112vh, 0) rotate(0deg);
+  }
+  to {
+    transform: translate3d(var(--drift), -12vh, 0) rotate(var(--spin));
+  }
+}
+@keyframes world-streak {
+  from {
+    transform: translate3d(-30vw, 0, 0);
+  }
+  to {
+    transform: translate3d(130vw, 0, 0);
+  }
+}
+@keyframes world-twinkle {
+  from {
+    opacity: calc(var(--o) * 0.15);
+    transform: scale(0.6);
+  }
+  to {
+    opacity: var(--o);
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .world-particles {
+    display: none;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

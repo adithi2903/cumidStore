@@ -10,7 +10,8 @@ export default function App() {
   const [stage, setStage] = useState<Stage>({ name: 'intro', returning: false })
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    // z-10 keeps the page above the animated cover world, which is portalled behind it.
+    <div className="relative z-10 flex min-h-dvh flex-col">
       <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-5 sm:px-6">
         <a href="https://cumid.store" className="font-display text-2xl font-bold tracking-tight">
           cumid<span className="text-lavender-deep">.</span>
