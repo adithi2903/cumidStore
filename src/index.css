@@ -1,0 +1,250 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-cream: #fbf7f1;
+  --color-paper: #fffdf8;
+  --color-ink: #2a2238;
+  --color-ink-soft: #5b5368;
+  --color-lavender: #c7b3e6;
+  --color-lavender-soft: #ece4f8;
+  --color-lavender-deep: #6a4fa6;
+  --color-whatsapp: #128c4a;
+
+  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  --font-sans: 'DM Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-hand: 'Caveat', cursive;
+
+  --animate-enter: enter 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-pop: pop 0.45s cubic-bezier(0.3, 1.6, 0.5, 1) both;
+
+  @keyframes enter {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(1);
+    }
+    40% {
+      transform: scale(1.3);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+}
+
+@layer base {
+  html {
+    background: var(--color-cream);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(60rem 30rem at 85% -10%, #ece4f8 0%, transparent 60%),
+      radial-gradient(40rem 24rem at -10% 110%, #fde7d9 0%, transparent 60%),
+      var(--color-cream);
+  }
+  :focus-visible {
+    outline: 3px solid var(--color-lavender-deep);
+    outline-offset: 3px;
+  }
+}
+
+/* ---------- 3D diary ---------- */
+
+.diary-scene {
+  --s: min(68vw, 300px);
+  --d: 22px;
+  width: var(--s);
+  height: var(--s);
+  perspective: 1100px;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  border-radius: 12px;
+}
+.diary-scene:active {
+  cursor: grabbing;
+}
+
+.diary {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.diary.is-dragging {
+  transition: none;
+}
+
+.diary-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  backface-visibility: hidden;
+}
+
+.diary-back {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2));
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+
+.diary-page {
+  transform: translateZ(calc(var(--d) / 2 - 2px));
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 27px, #d9d2e8 27px 28px) 0 44px / 100% calc(100% - 52px) no-repeat,
+    var(--color-paper);
+}
+
+.diary-edge {
+  position: absolute;
+  background: repeating-linear-gradient(90deg, #f6f1e7 0 1px, #e1d9c9 1px 2px);
+}
+.diary-edge--v {
+  width: var(--d);
+  height: 100%;
+  top: 0;
+  left: calc(50% - var(--d) / 2);
+  background: repeating-linear-gradient(90deg, #f6f1e7 0 1px, #e1d9c9 1px 2px);
+}
+.diary-edge--h {
+  height: var(--d);
+  width: 100%;
+  left: 0;
+  top: calc(50% - var(--d) / 2);
+  background: repeating-linear-gradient(180deg, #f6f1e7 0 1px, #e1d9c9 1px 2px);
+}
+.diary-edge--right {
+  transform: rotateY(90deg) translateZ(calc(var(--s) / 2));
+}
+.diary-edge--left {
+  transform: rotateY(-90deg) translateZ(calc(var(--s) / 2));
+}
+.diary-edge--bottom {
+  transform: rotateX(-90deg) translateZ(calc(var(--s) / 2));
+}
+.diary-edge--top {
+  transform: rotateX(90deg) translateZ(calc(var(--s) / 2));
+}
+
+/* Top-hinged cover: it flips up and over, like a real top-spiral pocket diary. */
+.diary-cover {
+  position: absolute;
+  inset: 0;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  transform: translateZ(calc(var(--d) / 2)) rotateX(var(--open, 0deg));
+  transition: transform 0.8s cubic-bezier(0.3, 1.2, 0.4, 1);
+}
+.diary-cover-inside {
+  transform: rotateX(180deg);
+}
+
+.diary-spiral {
+  position: absolute;
+  top: -10px;
+  left: 7%;
+  right: 7%;
+  height: 20px;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.diary-spiral--front {
+  transform: translateZ(calc(var(--d) / 2 + 1px));
+}
+.diary-spiral--back {
+  transform: rotateY(180deg) translateZ(calc(var(--d) / 2 + 1px));
+}
+.diary-spiral span {
+  width: 5px;
+  height: 20px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #8d8aa0, #e9e7f2 45%, #8d8aa0);
+  box-shadow: 0 1px 1px rgb(0 0 0 / 0.25);
+}
+
+.diary-shadow {
+  width: 70%;
+  height: 22px;
+  margin: 28px auto 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(42 34 56 / 0.28), transparent);
+}
+
+.cover-swap {
+  animation: cover-swap 0.45s ease both;
+}
+@keyframes cover-swap {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+}
+
+/* ---------- favourite heart burst ---------- */
+.heart-burst span {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px;
+  border-radius: 50%;
+  background: #ff6b8b;
+  animation: burst 0.6s ease-out forwards;
+}
+@keyframes burst {
+  from {
+    transform: rotate(var(--a)) translateY(0) scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: rotate(var(--a)) translateY(-26px) scale(0);
+    opacity: 0;
+  }
+}
+
+/* ---------- toast ---------- */
+.toast-in {
+  animation: toast-in 0.35s cubic-bezier(0.3, 1.3, 0.5, 1) both;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 16px) scale(0.96);
+  }
+}
+
+/* ---------- intro: fanned covers ---------- */
+.fan > * {
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.fan:hover > :nth-child(1) {
+  transform: rotate(-18deg) translateX(-22px);
+}
+.fan:hover > :nth-child(3) {
+  transform: rotate(18deg) translateX(22px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
